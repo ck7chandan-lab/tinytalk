@@ -65,7 +65,7 @@
   <div class="card">
     <div class="mic-area">
       <button id="mic" title="Tap to talk">🎙️</button>
-      <div id="status">Tap the mic and speak</div>
+      <div id="status">Tap the mic, speak (pauses are fine), then tap ⏹ to get the answer</div>
       <div class="chips">
         <span class="chip" data-q="My 3 year old won't sleep at night. What can I try?">😴 Sleep tips</span>
         <span class="chip" data-q="Tell me a 1 minute bedtime story about a brave little elephant.">📖 Bedtime story</span>
@@ -110,8 +110,8 @@ function speak(text, onFirst){
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = langEl.value;
   pending++;
-  u.onstart = () => { if(!firstAudioAt){ firstAudioAt = performance.now(); onFirst && onFirst(); } mic.className='speaking'; setStatus('Speaking… tap the mic to interrupt'); };
-  u.onend = u.onerror = () => { pending--; if(pending<=0 && !busy){ mic.className=''; setStatus('Tap the mic and speak'); } };
+  u.onstart = () => { if(!firstAudioAt){ firstAudioAt = performance.now(); onFirst && onFirst(); } if(!recording){ mic.className='speaking'; setStatus('Speaking… tap the mic to interrupt'); } };
+  u.onend = u.onerror = () => { pending--; if(pending<=0 && !busy && !recording){ mic.className=''; setStatus('Tap the mic and speak'); } };
   speechSynthesis.speak(u);
 }
 function stopSpeaking(){ speechSynthesis.cancel(); pending = 0; }
@@ -175,18 +175,49 @@ function renderLog(){
   $('avg').textContent = `Average time to first audio. Streaming: ${avg('Streaming')} · Wait for full: ${avg('Wait for full')}`;
 }
 
-// ---- Speech input ----
-mic.onclick = () => {
-  if(mic.className==='speaking'){ stopSpeaking(); mic.className=''; }
-  if(!SR){ setStatus('Use Chrome for voice, or tap an example below'); return; }
-  if(rec){ rec.stop(); return; }
-  rec = new SR(); rec.lang = langEl.value; rec.interimResults = true; rec.maxAlternatives = 1;
-  let finalText = '';
-  rec.onstart = () => { mic.className='listening'; setStatus('Listening…'); };
-  rec.onresult = e => { let interim=''; for(const r of e.results){ if(r.isFinal) finalText = r[0].transcript; else interim += r[0].transcript; } setStatus(interim ? '“'+interim+'”' : 'Listening…'); };
-  rec.onerror = e => { setStatus('Mic error: '+e.error); };
-  rec.onend = () => { rec = null; mic.className=''; if(finalText.trim()) ask(finalText.trim()); else setStatus('Did not catch that. Tap and try again.'); };
+// ---- Speech input: tap once to start, tap again to stop ----
+// Keeps listening through pauses: Chrome ends a recognition session after silence,
+// so we restart it automatically and keep everything said until the user taps Stop.
+let recording = false, heard = '', interimNow = '';
+function setMicLabel(){
+  if(recording){ mic.className='listening'; mic.textContent='⏹'; mic.title='Tap to stop and get the answer'; }
+  else { mic.textContent='🎙️'; mic.title='Tap to talk'; if(mic.className==='listening') mic.className=''; }
+}
+function showHeard(){ const t=(heard+' '+interimNow).trim(); setStatus(t ? '“'+t+'”  · tap ⏹ when done' : 'Listening… tap ⏹ when done'); }
+function finish(){
+  if(interimNow.trim()) heard += ' ' + interimNow.trim();
+  interimNow = '';
+  const q = heard.trim(); heard='';
+  setMicLabel();
+  if(q) ask(q); else setStatus('Did not catch that. Tap the mic and try again.');
+}
+function startSession(){
+  rec = new SR(); rec.lang = langEl.value; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  rec.onresult = e => {
+    interimNow = '';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal) heard += ' ' + r[0].transcript.trim(); else interimNow += r[0].transcript;
+    }
+    showHeard();
+  };
+  rec.onerror = e => {
+    if(e.error==='not-allowed' || e.error==='service-not-allowed'){ recording=false; setMicLabel(); setStatus('Please allow the microphone (lock icon in the address bar).'); }
+  };
+  rec.onend = () => {
+    rec = null;
+    if(recording){ try{ startSession(); }catch(err){ setTimeout(()=>{ if(recording && !rec) startSession(); },250); } return; } // pause: keep listening
+    finish();
+  };
   rec.start();
+}
+mic.onclick = () => {
+  if(!SR){ setStatus('Use Chrome for voice, or tap an example below'); return; }
+  if(recording){ recording=false; setMicLabel(); setStatus('Getting your answer…'); if(rec) rec.stop(); else finish(); return; }
+  if(mic.className==='speaking'){ stopSpeaking(); mic.className=''; }
+  recording = true; heard=''; interimNow='';
+  setMicLabel(); showHeard();
+  startSession();
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
 </script>
