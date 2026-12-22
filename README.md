@@ -1,5 +1,7 @@
 # TinyTalk
 
+Live: https://tinytalk-psi.vercel.app/
+
 A small voice helper for parents. Tap the mic, ask a parenting question or ask for a bedtime story, and it answers out loud. No setup for the user: no sign-in, no API key.
 
 - Speech to text: browser Web Speech API (Chrome / Edge)

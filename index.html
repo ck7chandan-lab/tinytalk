@@ -87,6 +87,7 @@
 </div>
 
 <script>
+if (location.hostname.endsWith("github.io")) location.replace("https://tinytalk-psi.vercel.app/");
 const $ = id => document.getElementById(id);
 const langEl = $('lang'), streamEl = $('stream');
 const mic = $('mic'), statusEl = $('status'), chat = $('chat'), logEl = $('log');
