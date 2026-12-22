@@ -3,61 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TinyTalk – Voice helper for parents</title>
+<title>TinyTalk – Voice helper for families and everyone</title>
 <style>
-  :root{--bg:#f6f4ff;--card:#fff;--ink:#1d1b2e;--muted:#6b6880;--brand:#5b4be0;--brand2:#ffb547;--ok:#1f9d6a;--line:#e6e2f5}
+  :root{--bg:#f6f4ff;--card:#fff;--ink:#1d1b2e;--muted:#6b6880;--brand:#5b4be0;--ok:#1f9d6a;--line:#e6e2f5}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
   header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--brand),#8f7dff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--brand),#8f7dff);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none}
   h1{font-size:22px;margin:0}
   .sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .user{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+  .user img{width:32px;height:32px;border-radius:50%}
+  .link{background:none;border:none;color:var(--brand);cursor:pointer;font-size:13px;padding:4px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,40,160,.05)}
-  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
-  .row{display:grid;gap:10px}
-  .mic-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+  label{font-size:13px;color:var(--muted)}
+  select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .mic-area{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px}
   #mic{width:104px;height:104px;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:40px;cursor:pointer;box-shadow:0 8px 24px rgba(91,75,224,.35);transition:transform .15s}
   #mic:hover{transform:scale(1.04)}
   #mic.listening{background:#e0464b;animation:pulse 1.2s infinite}
   #mic.speaking{background:var(--ok)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,70,75,.5)}70%{box-shadow:0 0 0 22px rgba(224,70,75,0)}100%{box-shadow:0 0 0 0 rgba(224,70,75,0)}}
-  #status{font-size:14px;color:var(--muted);min-height:20px;text-align:center}
+  #status{font-size:14px;color:var(--muted);min-height:20px;text-align:center;max-width:620px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:6px}
+  .topic{border:none;padding:0;text-align:left;background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(60,40,160,.08);transition:transform .15s,box-shadow .15s;font:inherit;color:inherit}
+  .topic:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(60,40,160,.15)}
+  .topic .art{height:104px;display:block}
+  .topic .art svg{width:100%;height:100%;display:block}
+  .topic .txt{padding:10px 12px 12px}
+  .topic b{display:block;font-size:15px}
+  .topic span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
   .bubble{padding:12px 14px;border-radius:14px;margin:8px 0;line-height:1.5;font-size:15px}
   .you{background:#efeaff;align-self:flex-end}
   .ai{background:#fff7e8;border:1px solid #ffe3b0}
   #chat{display:flex;flex-direction:column}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-  .chip:hover{border-color:var(--brand);color:var(--brand)}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
   th{color:var(--muted);font-weight:600}
-  .toggle{display:flex;align-items:center;gap:8px;font-size:14px}
   .muted{color:var(--muted);font-size:12px}
-  .warn{background:#fff2f2;border:1px solid #ffd2d2;color:#a03030;border-radius:10px;padding:10px;font-size:13px;display:none}
+  details summary{cursor:pointer;font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .warn{background:#fff2f2;border:1px solid #ffd2d2;color:#a03030;border-radius:10px;padding:10px;font-size:13px;display:none;margin-top:10px}
+  /* login */
+  #gate{position:fixed;inset:0;background:linear-gradient(160deg,#efeaff,#fff7e8);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .gate-card{background:#fff;border-radius:24px;padding:32px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(60,40,160,.15)}
+  .gate-card .logo{margin:0 auto 14px;width:56px;height:56px;font-size:26px}
+  .gate-card h2{margin:0 0 6px;font-size:24px}
+  .gate-card p{color:var(--muted);margin:0 0 22px;font-size:15px;line-height:1.5}
+  .gate-art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 22px}
+  .gate-art div{border-radius:12px;overflow:hidden;height:62px}
+  .gate-art svg{width:100%;height:100%}
+  #gbtn{display:flex;justify-content:center;min-height:44px}
+  .guest{margin-top:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer;width:100%}
+  .fine{font-size:12px;color:var(--muted);margin-top:16px}
 </style>
 </head>
 <body>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="logo">T</div>
+    <h2>Welcome to TinyTalk</h2>
+    <p>Ask anything out loud and hear the answer, from bedtime stories and parenting tips to recipes, study help and everyday questions.</p>
+    <div class="gate-art" id="gateArt"></div>
+    <div id="gbtn"></div>
+    <div id="gnote" class="muted" style="display:none">Google sign-in is being set up. You can continue as a guest for now.</div>
+    <button class="guest" id="guestBtn">Continue as guest</button>
+    <div class="fine">We only use your name and photo to personalise TinyTalk.</div>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <div class="logo">T</div>
     <div>
       <h1>TinyTalk</h1>
-      <p class="sub">Ask a parenting question or ask for a bedtime story, by voice. It answers out loud.</p>
+      <p class="sub">Tap the mic and ask anything. It answers out loud.</p>
     </div>
+    <div class="user" id="user"></div>
   </header>
 
   <div class="card">
-    <div class="row" style="grid-template-columns:1fr">
-      <div><label>Language</label>
-        <select id="lang"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option></select>
-      </div>
-    </div>
-    <div style="margin-top:12px" class="toggle">
-      <input type="checkbox" id="stream" checked style="width:auto">
-      <label for="stream" style="margin:0;color:var(--ink)">Streaming mode: speak each sentence as soon as it arrives (turn off to compare with "wait for the full answer")</label>
+    <label>Who is this for?</label>
+    <div class="seg" id="ages" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="lang">Language </label><select id="lang"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option></select></div>
     </div>
     <div id="warn" class="warn"></div>
   </div>
@@ -66,43 +100,143 @@
     <div class="mic-area">
       <button id="mic" title="Tap to talk">🎙️</button>
       <div id="status">Tap the mic, speak (pauses are fine), then tap ⏹ to get the answer</div>
-      <div class="chips">
-        <span class="chip" data-q="My 3 year old won't sleep at night. What can I try?">😴 Sleep tips</span>
-        <span class="chip" data-q="Tell me a 1 minute bedtime story about a brave little elephant.">📖 Bedtime story</span>
-        <span class="chip" data-q="Give me 3 quick indoor activities for a 5 year old.">🧩 Activities</span>
-      </div>
     </div>
     <div id="chat"></div>
   </div>
 
   <div class="card">
-    <strong>Latency log</strong>
-    <p class="muted">Measured from the moment your speech is recognised: first text from the model, first audio played, and full answer.</p>
-    <table>
-      <thead><tr><th>#</th><th>Mode</th><th>First token</th><th>First audio</th><th>Full answer</th></tr></thead>
-      <tbody id="log"></tbody>
-    </table>
-    <p class="muted" id="avg"></p>
+    <strong id="topicsTitle">Try a topic</strong>
+    <div class="grid" id="topics"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Latency log (for developers)</summary>
+      <div class="row" style="margin:12px 0">
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="stream" checked> Streaming mode: speak each sentence as soon as it arrives</label>
+      </div>
+      <p class="muted">Measured from the moment your question is sent: first text from the model, first audio played, and full answer.</p>
+      <table>
+        <thead><tr><th>#</th><th>Mode</th><th>First token</th><th>First audio</th><th>Full answer</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+      <p class="muted" id="avg"></p>
+    </details>
   </div>
 </div>
 
+<script src="art.js"></script>
 <script>
 if (location.hostname.endsWith("github.io")) location.replace("https://tinytalk-psi.vercel.app/");
 const $ = id => document.getElementById(id);
 const langEl = $('lang'), streamEl = $('stream');
 const mic = $('mic'), statusEl = $('status'), chat = $('chat'), logEl = $('log');
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v) }catch(e){} } };
 
+// ---------------- Audience and topic cards ----------------
+const AGES = [
+  {id:'all',  label:'Everyone'},
+  {id:'0-2',  label:'Baby 0–2'},
+  {id:'3-5',  label:'Kids 3–5'},
+  {id:'6-10', label:'Kids 6–10'},
+  {id:'11+',  label:'Pre-teen 11+'},
+];
+const TOPICS = {
+  'all': [
+    {t:'Quick recipe',      s:'A healthy 15-minute dinner idea', art:'chef',  bg:'#ff9f6e,#ffcf7a', q:'Give me a healthy 15-minute vegetarian dinner idea with simple steps.'},
+    {t:'Health & fitness',  s:'Small habits that help',          art:'heart', bg:'#ff7a8a,#ffb3c7', q:'Suggest three small daily habits to feel more energetic.'},
+    {t:'Explain anything',  s:'In simple words',                 art:'bulb',  bg:'#6c8cff,#9fb7ff', q:'Explain how the internet works in simple words.'},
+    {t:'Study help',        s:'Focus and remember more',         art:'cap',   bg:'#5b4be0,#8f7dff', q:'How can I focus better while studying and remember more?'},
+    {t:'Money tips',        s:'Save a little every month',       art:'coins', bg:'#2fb67c,#7bd496', q:'Give me three simple ways to save money every month in India.'},
+    {t:'Travel ideas',      s:'A weekend trip plan',             art:'plane', bg:'#3aa8e0,#8fd3ff', q:'Suggest a relaxing weekend trip from Delhi with a short plan.'},
+    {t:'Daily motivation',  s:'A boost for today',               art:'sun',   bg:'#ffb547,#ffe08a', q:'Give me a short, warm motivation for today.'},
+    {t:'Bedtime story',     s:'A calm one-minute story',         art:'book',  bg:'#7d6bf0,#b3a7ff', q:'Tell me a calm one-minute bedtime story.'},
+  ],
+  '0-2': [
+    {t:'Sleep tips',        s:'Help baby sleep longer',          art:'moon',   bg:'#3b3f8f,#6c63c9', q:'My baby wakes up many times at night. What can I try?'},
+    {t:'Feeding',           s:'Milk, solids and routines',       art:'bottle', bg:'#ff8fb0,#ffc3d4', q:'When and how should I start solid food for my baby?'},
+    {t:'Teething',          s:'Soothe sore gums',                art:'tooth',  bg:'#6cc3d5,#a7e3ee', q:'How can I soothe my teething baby?'},
+    {t:'Lullaby',           s:'A soft song to sleep',            art:'music',  bg:'#8a7cf0,#c1b8ff', q:'Sing me a short, gentle lullaby for my baby.'},
+    {t:'Milestones',        s:'What to expect this month',       art:'blocks', bg:'#2fb67c,#8fe0b0', q:'What milestones should a one-year-old usually reach?'},
+  ],
+  '3-5': [
+    {t:'Sleep tips',        s:'Easy bedtime routine',            art:'moon',   bg:'#3b3f8f,#6c63c9', q:'My 3 year old won\'t sleep at night. What can I try?'},
+    {t:'Bedtime story',     s:'Brave little elephant',           art:'book',   bg:'#7d6bf0,#b3a7ff', q:'Tell me a 1 minute bedtime story about a brave little elephant.'},
+    {t:'Picky eating',      s:'Get them to try veggies',         art:'bowl',   bg:'#ff9f6e,#ffcf7a', q:'My 4 year old refuses vegetables. What can I do?'},
+    {t:'Tantrums',          s:'Stay calm, help them calm',       art:'cloud',  bg:'#6c8cff,#a7bcff', q:'How do I handle my 3 year old\'s tantrums calmly?'},
+    {t:'Activities',        s:'Fun at home',                     art:'puzzle', bg:'#2fb67c,#7bd496', q:'Give me 3 quick indoor activities for a 5 year old.'},
+    {t:'Potty training',    s:'Gentle steps that work',          art:'star',   bg:'#ffb547,#ffe08a', q:'How do I start potty training my 3 year old?'},
+    {t:'Screen time',       s:'How much is okay',                art:'tablet', bg:'#3aa8e0,#8fd3ff', q:'How much screen time is okay for a 4 year old?'},
+  ],
+  '6-10': [
+    {t:'Homework help',     s:'Make it less of a fight',         art:'pencil', bg:'#5b4be0,#8f7dff', q:'My 8 year old fights about homework every day. What can I do?'},
+    {t:'Fun science',       s:'Answer big "why" questions',      art:'rocket', bg:'#3b3f8f,#6c63c9', q:'Explain to a 7 year old why the sky is blue.'},
+    {t:'Screen time',       s:'Healthy rules together',          art:'tablet', bg:'#3aa8e0,#8fd3ff', q:'How do I set healthy screen time rules for my 9 year old?'},
+    {t:'Friendships',       s:'Making and keeping friends',      art:'hearts', bg:'#ff7a8a,#ffb3c7', q:'My 7 year old finds it hard to make friends. How can I help?'},
+    {t:'Activities',        s:'Weekend ideas',                   art:'puzzle', bg:'#2fb67c,#7bd496', q:'Give me 3 fun weekend activities for a 9 year old.'},
+    {t:'Bedtime story',     s:'An adventure tale',               art:'book',   bg:'#7d6bf0,#b3a7ff', q:'Tell me a one-minute adventure story for an 8 year old.'},
+  ],
+  '11+': [
+    {t:'Study plan',        s:'Build good habits',               art:'cap',    bg:'#5b4be0,#8f7dff', q:'Help my 12 year old make a simple daily study plan.'},
+    {t:'Phones & social',   s:'Talk about it calmly',            art:'tablet', bg:'#3aa8e0,#8fd3ff', q:'How do I talk to my 12 year old about phone and social media use?'},
+    {t:'Confidence',        s:'Help them believe in themselves', art:'star',   bg:'#ffb547,#ffe08a', q:'How can I build confidence in my shy 11 year old?'},
+    {t:'Healthy food',      s:'Snacks they will eat',            art:'bowl',   bg:'#ff9f6e,#ffcf7a', q:'Suggest healthy snacks that a 13 year old will actually like.'},
+    {t:'Big dreams',        s:'Explore careers',                 art:'rocket', bg:'#3b3f8f,#6c63c9', q:'How can I help my 13 year old explore career interests?'},
+  ],
+};
+let age = store.get('tt_age') || 'all';
+function renderAges(){
+  $('ages').innerHTML = AGES.map(a=>`<button data-a="${a.id}" class="${a.id===age?'on':''}">${a.label}</button>`).join('');
+  $('ages').querySelectorAll('button').forEach(b=>b.onclick=()=>{ age=b.dataset.a; store.set('tt_age',age); renderAges(); renderTopics(); });
+}
+function renderTopics(){
+  const list = TOPICS[age] || TOPICS.all;
+  $('topicsTitle').textContent = age==='all' ? 'Try a topic' : 'Popular for ' + AGES.find(a=>a.id===age).label;
+  $('topics').innerHTML = list.map((x,i)=>{
+    const [c1,c2] = x.bg.split(',');
+    return `<button class="topic" data-i="${i}"><span class="art" style="background:linear-gradient(135deg,${c1},${c2})">${ART[x.art]||''}</span><span class="txt"><b>${x.t}</b><span>${x.s}</span></span></button>`;
+  }).join('');
+  $('topics').querySelectorAll('.topic').forEach(b=>b.onclick=()=>ask(list[+b.dataset.i].q));
+}
+renderAges(); renderTopics();
+$('gateArt').innerHTML = [['moon','#3b3f8f,#6c63c9'],['chef','#ff9f6e,#ffcf7a'],['book','#7d6bf0,#b3a7ff']].map(([a,bg])=>{const [c1,c2]=bg.split(',');return `<div style="background:linear-gradient(135deg,${c1},${c2})">${ART[a]}</div>`}).join('');
 
+// ---------------- Login: Google sign-in or guest ----------------
+let idToken = store.get('tt_token');
+function jwtPayload(t){ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; } }
+function tokenValid(t){ const p = t && jwtPayload(t); return p && p.exp*1000 > Date.now()+30000; }
+function renderUser(){
+  const p = idToken && jwtPayload(idToken);
+  if(p){ $('user').innerHTML = `${p.picture?`<img src="${p.picture}" alt="">`:''}<span>${(p.given_name||p.name||'').replace(/</g,'')}</span><button class="link" id="out">Sign out</button>`; }
+  else if(store.get('tt_guest')){ $('user').innerHTML = `<span class="muted">Guest</span><button class="link" id="out">Sign in</button>`; }
+  else { $('user').innerHTML=''; }
+  const o=$('out'); if(o) o.onclick=signOut;
+}
+function showGate(on){ $('gate').style.display = on ? 'flex' : 'none'; }
+function signOut(){ idToken=null; store.set('tt_token',null); store.set('tt_guest',null); try{ google.accounts.id.disableAutoSelect(); }catch(e){} renderUser(); showGate(true); }
+$('guestBtn').onclick = () => { store.set('tt_guest','1'); showGate(false); renderUser(); };
+function onGoogle(resp){ idToken = resp.credential; store.set('tt_token', idToken); store.set('tt_guest',null); showGate(false); renderUser(); }
+async function initLogin(){
+  if(!tokenValid(idToken)){ idToken=null; store.set('tt_token',null); }
+  renderUser();
+  if(!idToken && !store.get('tt_guest')) showGate(true);
+  let cfg = {}; try{ cfg = await (await fetch('/api/config')).json(); }catch(e){}
+  if(!cfg.googleClientId){ $('gnote').style.display='block'; return; }
+  const s = document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: onGoogle, auto_select: false });
+    google.accounts.id.renderButton($('gbtn'), { theme:'outline', size:'large', shape:'pill', text:'continue_with', width: 300 });
+  };
+  document.head.appendChild(s);
+}
+initLogin();
+
+// ---------------- Voice output ----------------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) { const w=$('warn'); w.style.display='block'; w.textContent='Speech recognition needs Chrome or Edge. You can still tap the example chips.'; }
-
-
+if (!SR) { const w=$('warn'); w.style.display='block'; w.textContent='Voice input needs Chrome or Edge. You can still tap a topic card.'; }
 let rec = null, runs = [], busy = false;
-
 function setStatus(t){ statusEl.textContent = t; }
 function bubble(cls, text){ const d=document.createElement('div'); d.className='bubble '+cls; d.textContent=text; chat.prepend(d); return d; }
-
-// ---- Speech output with a sentence queue ----
 let firstAudioAt = null, pending = 0;
 function speak(text, onFirst){
   const clean = text.replace(/[*#_`]/g,'').trim();
@@ -111,27 +245,31 @@ function speak(text, onFirst){
   u.lang = langEl.value;
   pending++;
   u.onstart = () => { if(!firstAudioAt){ firstAudioAt = performance.now(); onFirst && onFirst(); } if(!recording){ mic.className='speaking'; setStatus('Speaking… tap the mic to interrupt'); } };
-  u.onend = u.onerror = () => { pending--; if(pending<=0 && !busy && !recording){ mic.className=''; setStatus('Tap the mic and speak'); } };
+  u.onend = u.onerror = () => { pending--; if(pending<=0 && !busy && !recording){ mic.className=''; setStatus('Tap the mic and ask anything'); } };
   speechSynthesis.speak(u);
 }
 function stopSpeaking(){ speechSynthesis.cancel(); pending = 0; }
 
-// ---- Server calls (the API key lives on the server) ----
-function body(q, stream){ return JSON.stringify({ q, stream }); }
-async function serverError(res){ let m='Something went wrong'; try{ const j=await res.json(); m=j.error||m; }catch(e){} throw new Error(m); }
-
+// ---------------- Server calls (the API key lives on the server) ----------------
+function body(q, stream){ return JSON.stringify({ q, stream, age, lang: langEl.value, token: idToken || undefined }); }
+async function serverError(res){
+  let m='Something went wrong'; try{ const j=await res.json(); m=j.error||m; }catch(e){}
+  if(res.status===401){ idToken=null; store.set('tt_token',null); renderUser(); showGate(true); m='Please sign in again.'; }
+  throw new Error(m);
+}
 async function ask(q){
   stopSpeaking(); busy = true; firstAudioAt = null;
   bubble('you', q);
   const out = bubble('ai', '…');
+  out.scrollIntoView({behavior:'smooth', block:'center'});
   const t0 = performance.now(); let tFirst = null, full = '';
   const streaming = streamEl.checked;
   const run = { n: runs.length+1, mode: streaming ? 'Streaming' : 'Wait for full', first:null, audio:null, total:null };
   setStatus('Thinking…');
   try{
+    const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: body(q, streaming)});
+    if(!res.ok) await serverError(res);
     if(streaming){
-      const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: body((langEl.value==='hi-IN'?'(Please answer in Hindi) ':'')+q, true)});
-      if(!res.ok) await serverError(res);
       const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '', sentenceBuf = '';
       while(true){
         const {done, value} = await reader.read(); if(done) break;
@@ -144,14 +282,11 @@ async function ask(q){
           if(!piece) continue;
           if(tFirst===null){ tFirst = performance.now(); out.textContent=''; }
           full += piece; out.textContent = full; sentenceBuf += piece;
-          // speak every complete sentence right away
           let m; while((m = sentenceBuf.match(/^([\s\S]*?[.!?।])(\s|$)/))){ speak(m[1]); sentenceBuf = sentenceBuf.slice(m[0].length); }
         }
       }
       if(sentenceBuf.trim()) speak(sentenceBuf);
     } else {
-      const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: body((langEl.value==='hi-IN'?'(Please answer in Hindi) ':'')+q, false)});
-      if(!res.ok) await serverError(res);
       const j = await res.json();
       full = j.text || '';
       tFirst = performance.now(); out.textContent = full; speak(full);
@@ -164,10 +299,9 @@ async function ask(q){
     out.textContent = String(err.message||err).slice(0,300);
     setStatus('Something went wrong. Please try again.');
   }finally{
-    busy = false; if(pending<=0){ mic.className=''; if(!statusEl.textContent.startsWith('Something')) setStatus('Tap the mic and speak'); }
+    busy = false; if(pending<=0){ mic.className=''; if(!statusEl.textContent.startsWith('Something')) setStatus('Tap the mic and ask anything'); }
   }
 }
-
 function ms(v){ return v==null ? '–' : (v/1000).toFixed(2)+' s'; }
 function renderLog(){
   logEl.innerHTML = runs.slice().reverse().map(r=>`<tr><td>${r.n}</td><td>${r.mode}</td><td>${ms(r.first)}</td><td>${ms(r.audio)}</td><td>${ms(r.total)}</td></tr>`).join('');
@@ -175,9 +309,9 @@ function renderLog(){
   $('avg').textContent = `Average time to first audio. Streaming: ${avg('Streaming')} · Wait for full: ${avg('Wait for full')}`;
 }
 
-// ---- Speech input: tap once to start, tap again to stop ----
-// Keeps listening through pauses: Chrome ends a recognition session after silence,
-// so we restart it automatically and keep everything said until the user taps Stop.
+// ---------------- Voice input: tap to start, tap ⏹ to stop ----------------
+// Chrome ends a recognition session after silence, so we restart it and keep
+// everything said until the user taps Stop.
 let recording = false, heard = '', interimNow = '';
 function setMicLabel(){
   if(recording){ mic.className='listening'; mic.textContent='⏹'; mic.title='Tap to stop and get the answer'; }
@@ -206,20 +340,19 @@ function startSession(){
   };
   rec.onend = () => {
     rec = null;
-    if(recording){ try{ startSession(); }catch(err){ setTimeout(()=>{ if(recording && !rec) startSession(); },250); } return; } // pause: keep listening
+    if(recording){ try{ startSession(); }catch(err){ setTimeout(()=>{ if(recording && !rec) startSession(); },250); } return; }
     finish();
   };
   rec.start();
 }
 mic.onclick = () => {
-  if(!SR){ setStatus('Use Chrome for voice, or tap an example below'); return; }
+  if(!SR){ setStatus('Use Chrome for voice, or tap a topic card'); return; }
   if(recording){ recording=false; setMicLabel(); setStatus('Getting your answer…'); if(rec) rec.stop(); else finish(); return; }
   if(mic.className==='speaking'){ stopSpeaking(); mic.className=''; }
   recording = true; heard=''; interimNow='';
   setMicLabel(); showHeard();
   startSession();
 };
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
 </script>
 </body>
 </html>
