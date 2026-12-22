@@ -16,7 +16,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,40,160,.05)}
   label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
   input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
-  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .row{display:grid;gap:10px}
   .mic-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
   #mic{width:104px;height:104px;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:40px;cursor:pointer;box-shadow:0 8px 24px rgba(91,75,224,.35);transition:transform .15s}
   #mic:hover{transform:scale(1.04)}
@@ -50,9 +50,7 @@
   </header>
 
   <div class="card">
-    <div class="row">
-      <div><label>Gemini API key (stays in your browser)</label><input id="key" type="password" placeholder="Paste key from aistudio.google.com"></div>
-      <div><label>Model</label><input id="model" value="gemini-2.5-flash"></div>
+    <div class="row" style="grid-template-columns:1fr">
       <div><label>Language</label>
         <select id="lang"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option></select>
       </div>
@@ -90,18 +88,13 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const keyEl = $('key'), modelEl = $('model'), langEl = $('lang'), streamEl = $('stream');
+const langEl = $('lang'), streamEl = $('stream');
 const mic = $('mic'), statusEl = $('status'), chat = $('chat'), logEl = $('log');
 
-// Restore settings
-try { keyEl.value = localStorage.getItem('tt_key') || ''; modelEl.value = localStorage.getItem('tt_model') || modelEl.value; } catch(e){}
-keyEl.onchange = () => { try{localStorage.setItem('tt_key', keyEl.value.trim())}catch(e){} };
-modelEl.onchange = () => { try{localStorage.setItem('tt_model', modelEl.value.trim())}catch(e){} };
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) { const w=$('warn'); w.style.display='block'; w.textContent='Speech recognition needs Chrome or Edge. You can still tap the example chips.'; }
 
-const SYSTEM = "You are TinyTalk, a warm, practical helper for parents of young children. Answer in 3 to 5 short spoken sentences, simple words, no lists or markdown, because your answer is read aloud. For stories, keep them gentle and under one minute. If something sounds like a medical emergency, tell the parent to contact a doctor right away.";
 
 let rec = null, runs = [], busy = false;
 
@@ -122,13 +115,11 @@ function speak(text, onFirst){
 }
 function stopSpeaking(){ speechSynthesis.cancel(); pending = 0; }
 
-// ---- Gemini calls ----
-function body(q){ return JSON.stringify({ systemInstruction:{parts:[{text:SYSTEM}]}, contents:[{role:'user',parts:[{text:q}]}], generationConfig:{temperature:0.7,maxOutputTokens:400} }); }
-function url(stream){ const m=encodeURIComponent(modelEl.value.trim()||'gemini-2.5-flash'); const k=encodeURIComponent(keyEl.value.trim());
-  return `https://generativelanguage.googleapis.com/v1beta/models/${m}:${stream?'streamGenerateContent?alt=sse&':'generateContent?'}key=${k}`; }
+// ---- Server calls (the API key lives on the server) ----
+function body(q, stream){ return JSON.stringify({ q, stream }); }
+async function serverError(res){ let m='Something went wrong'; try{ const j=await res.json(); m=j.error||m; }catch(e){} throw new Error(m); }
 
 async function ask(q){
-  if(!keyEl.value.trim()){ setStatus('Paste your Gemini API key first'); keyEl.focus(); return; }
   stopSpeaking(); busy = true; firstAudioAt = null;
   bubble('you', q);
   const out = bubble('ai', '…');
@@ -138,8 +129,8 @@ async function ask(q){
   setStatus('Thinking…');
   try{
     if(streaming){
-      const res = await fetch(url(true), {method:'POST', headers:{'Content-Type':'application/json'}, body: body(q)});
-      if(!res.ok) throw new Error(await res.text());
+      const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: body((langEl.value==='hi-IN'?'(Please answer in Hindi) ':'')+q, true)});
+      if(!res.ok) await serverError(res);
       const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '', sentenceBuf = '';
       while(true){
         const {done, value} = await reader.read(); if(done) break;
@@ -158,10 +149,10 @@ async function ask(q){
       }
       if(sentenceBuf.trim()) speak(sentenceBuf);
     } else {
-      const res = await fetch(url(false), {method:'POST', headers:{'Content-Type':'application/json'}, body: body(q)});
-      if(!res.ok) throw new Error(await res.text());
+      const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: body((langEl.value==='hi-IN'?'(Please answer in Hindi) ':'')+q, false)});
+      if(!res.ok) await serverError(res);
       const j = await res.json();
-      full = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+      full = j.text || '';
       tFirst = performance.now(); out.textContent = full; speak(full);
     }
     run.first = tFirst - t0; run.total = performance.now() - t0;
@@ -169,8 +160,8 @@ async function ask(q){
     await waitAudio(); run.audio = firstAudioAt ? firstAudioAt - t0 : null;
     runs.push(run); renderLog();
   }catch(err){
-    out.textContent = 'Error: ' + String(err.message||err).slice(0,300);
-    setStatus('Something went wrong. Check the key and model name.');
+    out.textContent = String(err.message||err).slice(0,300);
+    setStatus('Something went wrong. Please try again.');
   }finally{
     busy = false; if(pending<=0){ mic.className=''; if(!statusEl.textContent.startsWith('Something')) setStatus('Tap the mic and speak'); }
   }
