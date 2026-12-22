@@ -40,7 +40,7 @@ export default async function handler(req) {
   const stream = body.stream !== false;
   if (!q) return json({ error: 'Empty question' }, 400);
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:` +
     (stream ? 'streamGenerateContent?alt=sse' : 'generateContent');
 

@@ -16,4 +16,4 @@ The app logs, for every question, the time from recognised speech to the first t
 
 ## Deploy
 
-Import this repo in Vercel and add one environment variable: `GEMINI_API_KEY` (free from aistudio.google.com). Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`).
+Import this repo in Vercel and add one environment variable: `GEMINI_API_KEY` (free from aistudio.google.com). Optional: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
